@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #fff5f7 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            text-align: center;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+        }
+
+        .navbar h1 {
+            font-size: 28px;
+            color: #ff6b9d;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            margin-top: 80px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            position: relative;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .card.active {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .text-content {
+            font-size: 24px;
+            line-height: 1.6;
+            color: #2c2c2c;
+            margin-bottom: 40px;
+        }
+
+        .video-container {
+            margin-bottom: 20px;
+        }
+
+        .video-container video {
+            width: 100%;
+            max-width: 100%;
+            max-height: 450px;
+            object-fit: contain;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .video-caption {
+            font-size: 18px;
+            color: #666;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ffa8c5 100%);
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn-next:active {
+            transform: translateY(0);
+        }
+
+        .progress {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            font-size: 14px;
+            color: #999;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        @media (max-width: 600px) {
+            .navbar h1 {
+                font-size: 22px;
+            }
+
+            .card {
+                padding: 40px 30px;
+            }
+
+            .text-content {
+                font-size: 20px;
+            }
+
+            .btn-next {
+                padding: 14px 40px;
+                font-size: 16px;
+            }
+
+            .progress {
+                right: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Happy Birthday Mheenarh ✨</h1>
+    </nav>
+    
+    <div class="container">
+        <div class="card active" id="card">
+            <div class="progress" id="progress"></div>
+            <div id="content"></div>
+            <button class="btn-next" id="nextBtn">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        const slides = [
+            { type: "text", content: "I like how excited you sound anytime you talk about things you love." },
+            { type: "text", content: "I like how you always remember the little details I mention." },
+            { type: "video", src: "videos/birthdayone.mp4", caption: "Keep being this free spirited." },
+            { type: "text", content: "I like the way you laugh genuine, unfiltered, and contagious." },
+            { type: "text", content: "I like how you make even ordinary days feel special." },
+            { type: "video", src: "videos/birthdaytwo.mp4", caption: "Ose!! Bosslady pose." },
+            { type: "text", content: "I like your kindness, the way you care for people without expecting anything back." },
+            { type: "text", content: "I like to hear you talk. Well you claim to be a 'yapper' LOL" },
+            { type: "text", content: "I like how thoughtful you are with your words and actions." },
+            { type: "video", src: "videos/birthdaythree.mp4", caption: "Next year i want both of us to appaer in the videos." },
+            { type: "text", content: "I like how you inspire me to be better without even trying." },
+            { type: "text", content: "I like many things about you, and I'm grateful i got to know a little." },
+            { type: "text", content: "I just hope your favurite color is pink, i guess you've mentioned that earlier. I might be wrong though 😂" },
+            { type: "text", content: "cheers✨, GODWIN." }
+        ];
+
+        let currentIndex = 0;
+        const card = document.getElementById('card');
+        const content = document.getElementById('content');
+        const nextBtn = document.getElementById('nextBtn');
+        const progress = document.getElementById('progress');
+
+        function renderSlide() {
+            const slide = slides[currentIndex];
+            
+            if (slide.type === 'text') {
+                content.innerHTML = `<div class="text-content">${slide.content}</div>`;
+            } else if (slide.type === 'video') {
+                content.innerHTML = `
+                    <div class="video-container">
+                        <video autoplay muted playsinline loop controls>
+                            <source src="${slide.src}" type="video/mp4">
+                        </video>
+                        ${slide.caption ? `<div class="video-caption">${slide.caption}</div>` : ''}
+                    </div>
+                `;
+            }
+
+            progress.textContent = `${currentIndex + 1} / ${slides.length}`;
+
+            if (currentIndex === slides.length - 1) {
+                nextBtn.textContent = "That's all ❤️";
+                nextBtn.style.background = "linear-gradient(135deg, #ff85a1 0%, #ffc0cb 100%)";
+            } else {
+                nextBtn.textContent = "Next →";
+            }
+        }
+
+        function nextSlide() {
+            if (currentIndex < slides.length - 1) {
+                card.classList.remove('active');
+                
+                setTimeout(() => {
+                    currentIndex++;
+                    renderSlide();
+                    card.classList.add('active');
+                }, 300);
+            }
+        }
+
+        nextBtn.addEventListener('click', nextSlide);
+
+        renderSlide();
+    </script>
+</body>
+</html>
